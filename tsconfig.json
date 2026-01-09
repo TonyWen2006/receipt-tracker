@@ -13,13 +13,16 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    "types": ["tailwindcss", "tailwindcss/defaultTheme"], // 新增这一行
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@/lib/*": ["./lib/*"], // 必须配置这一行，让 `@/lib/utils` 对应根目录的 lib/utils.ts
+      "@/components/*": ["./components/*"]
     }
   },
   "include": [

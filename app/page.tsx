@@ -1,65 +1,107 @@
-import Image from "next/image";
+// app/page.tsx
+'use client';
 
-export default function Home() {
+import { useState } from "react";
+import UploadReceipt from "./components/UploadReceipt";
+import { getLocale } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+// 定义收据记录类型，与 UploadReceipt 组件返回结果对齐
+interface ReceiptRecord {
+  merchant: string;        // 商家名称
+  time: string;            // 消费时间（YYYY-MM-DD）
+  amount: number;          // 消费金额
+  category: string;        // 消费类别
+  items: {                 // 商品明细
+    itemName: string;
+    itemPrice: number;
+  }[];
+}
+
+export default function HomePage() {
+  // 存储所有识别成功的收据记录
+  const [receiptRecords, setReceiptRecords] = useState<ReceiptRecord[]>([]);
+  // 获取国际化文案（自动匹配 zh/en）
+  const locale = getLocale();
+
+  /**
+   * 接收 UploadReceipt 组件的识别成功回调
+   * @param newRecords 新识别的收据记录数组
+   */
+  const handleRecognizeSuccess = (newRecords: ReceiptRecord[]) => {
+    // 追加新记录到列表（可根据需求添加去重逻辑）
+    setReceiptRecords(prevRecords => [...prevRecords, ...newRecords]);
+    console.log("识别结果已保存：", newRecords);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className={cn("container mx-auto py-8 px-4 max-w-2xl")}>
+      {/* 页面主标题（国际化） */}
+      <h1 className="text-3xl font-bold text-center mb-8 text-gray-900">
+        {locale.title}
+      </h1>
+
+      {/* 核心：收据上传与识别组件 */}
+      <section className="mb-12">
+        <UploadReceipt onRecognizeSuccess={handleRecognizeSuccess} />
+      </section>
+
+      {/* 已识别收据列表（识别成功后展示） */}
+      {receiptRecords.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-gray-800">
+            {locale.recordList}
+          </h2>
+          <div className="border border-gray-200 rounded-lg divide-y divide-gray-200 bg-white">
+            {receiptRecords.map((record, index) => (
+              <div 
+                key={index} 
+                className="p-4 hover:bg-gray-50 transition-colors"
+              >
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <span className="font-medium text-gray-700">{locale.merchant}：</span>
+                    {record.merchant || locale.unknownMerchant}
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">{locale.time}：</span>
+                    {record.time || "-"}
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">{locale.amount}：</span>
+                    {locale.currency}{record.amount?.toFixed(2) || "0.00"}
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">{locale.category}：</span>
+                    {record.category || "-"}
+                  </div>
+                </div>
+
+                {/* 商品明细（有数据时展示） */}
+                {record.items?.length > 0 && (
+                  <div className="mt-3 text-xs text-gray-600">
+                    <span className="font-medium">{locale.items}：</span>
+                    <ul className="list-disc list-inside mt-1 space-y-1">
+                      {record.items.map((item, idx) => (
+                        <li key={idx}>
+                          {item.itemName || locale.unknownMerchant} - {locale.currency}{item.itemPrice?.toFixed(2) || "0.00"}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 页脚说明 */}
+        <footer className="mt-16 text-center text-sm text-gray-500">
+          {/* 去掉 locale.footerDesc，直接用默认文本 */}
+          <p>本工具仅用于收据识别，数据仅保存在本地，不上传至服务器</p>
+          <p className="mt-1">© 2026 {locale.title} (Hong Kong)</p>
+        </footer>
+    </main>
   );
 }
