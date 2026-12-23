@@ -1,32 +1,36 @@
 {
-  "name": "AI Receipt Tracker",
-  "short_name": "Receipt Tracker",
-  "description": "AI 收据记账工具（香港版）- 极简黑白主题",
-  "start_url": "/",
+  "name": "Receipt Tracker",
+  "short_name": "Receipts",
+  "description": "Minimalist AI receipt scanner & expense tracker",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
       "src": "/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
   "share_target": {
-    "action": "/api/share",
+    "action": "/share-target",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
       "files": [
         {
-          "name": "image",
-          "accept": ["image/jpeg", "image/png", "image/gif"]
+          "name": "receipt",
+          "accept": ["image/*"]
         }
       ]
     }
