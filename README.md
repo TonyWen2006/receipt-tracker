@@ -42,8 +42,8 @@
 ### 1. 克隆项目并安装依赖
 
 ```bash
-git clone https://github.com/TonyWen2006/ai-receipt-tracker-pwa.git
-cd ai-receipt-tracker-pwa
+git clone https://github.com/TonyWen2006/receipt-tracker.git
+cd receipt-tracker
 npm install
 ```
 
